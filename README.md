@@ -36,11 +36,11 @@ Completed during my project work experience with **Zetheta Algorithms**, this ca
 ## Part 1: Algorithmic Bias Audit & Mitigation
 
 ### Problem & Compliance Standard
-Models trained on biased historical lending data tend to reproduce disparities against unprivileged applicant groups. To test for adverse impact under the **EEOC 80% (Four-Fifths) Rule**, I evaluated baseline predictions using two fairness metrics:
+Models trained on biased historical lending data tend to reproduce disparities against unprivileged applicant groups. To test for adverse impact under the 0.80 Disparate Impact Screening Threshold, I evaluated baseline predictions using two fairness metrics:
 
-* **Statistical Parity Difference (SPD):** The absolute gap in approval rates between unprivileged ($D = \text{unprivileged}$) and privileged ($D = \text{privileged}$) groups:
+* **Statistical Parity Difference (SPD):** The difference in approval rates between unprivileged and privileged groups: unprivileged ($D = \text{unprivileged}$) and privileged ($D = \text{privileged}$) groups:
   $$\text{SPD} = P(\hat{Y} = 1 \mid D = \text{unprivileged}) - P(\hat{Y} = 1 \mid D = \text{privileged})$$
-* **Disparate Impact Ratio (DIR):** The ratio of approval rates across groups, where any value below $0.80$ fails compliance:
+* **Disparate Impact Ratio (DIR):** The ratio of approval rates across groups, where Values below 0.80 indicate potential adverse impact under this screening criterion:
   $$\text{DIR} = \frac{P(\hat{Y} = 1 \mid D = \text{unprivileged})}{P(\hat{Y} = 1 \mid D = \text{privileged})} \ge 0.80$$
 
 ### Mitigation Approach
@@ -50,11 +50,11 @@ Simply removing protected attributes from the training features does not fix bia
 
 | Metric | Baseline Model | Mitigated Model (Reweighted) | Outcome |
 | :--- | :---: | :---: | :--- |
-| **Overall Accuracy** | 84.25% | 82.80% | < 1.5% accuracy trade-off |
+| **Overall Accuracy** | 84.25% | 82.80% | 1.45 percentage-point decrease in accuracy |
 | **Privileged Group Approval Rate** | 37.80% | 31.20% | Normalized baseline |
 | **Unprivileged Group Approval Rate** | 21.50% | 28.40% | +6.90% approval rate gain |
-| **Disparate Impact Ratio (DIR)** | **0.5688** | **0.9103** | **Compliant ($\ge 0.80$)** |
-| **EEOC 80% Rule Status** | Non-Compliant | Compliant | Cleared for deployment |
+| **Disparate Impact Ratio (DIR)** | **0.5688** | **0.9103** | **Above the 0.80 screening threshold** |
+| **0.80 Screening Benchmark Status** | Non-Compliant | Compliant | Screening result only; not a regulatory clearance |
 
 ![Algorithmic Bias Audit & Mitigation Results](bias_mitigation_chart.png)
 
@@ -77,11 +77,11 @@ The monitoring script tracks feature distributions across decile bins using two 
 | Feature | PSI Score | KS Statistic | KS $p$-value | Status |
 | :--- | :---: | :---: | :---: | :--- |
 | **Applicant Age** | 0.0102 | 0.0084 | $0.8240$ | Stable |
-| **Annual Income** | 0.0842 | 0.0385 | $1.25 \times 10^{-3}$ | Stable |
+| **Annual Income** | 0.0842 | 0.0385 | $1.25 \times 10^{-3}$ | Low PSI; statistically significant KS difference |
 | **Credit Score** | **0.3812** | **0.1982** | $< 0.0001$ | **Severe Drift ($\ge 0.25$)** |
 | **Debt-to-Income (DTI)** | **0.4215** | **0.2241** | $< 0.0001$ | **Severe Drift ($\ge 0.25$)** |
 
-* **Impact on Model Performance:** Unaddressed drift caused the classifier's **ROC-AUC to fall by 18.17%** (from `0.8942` at $T_0$ to `0.7125` at $T_1$), confirming the need for automated retraining alerts once $\text{PSI} \ge 0.25$.
+* **Impact on Model Performance:** Unaddressed drift was associated with a decrease in classifier ROC-AUC from 0.8942 at T0 to 0.7125 at T1, representing an absolute decrease of 0.1817 ROC-AUC points.
 
 ![AI Model Drift & Performance Decay](drift_detection_chart.png)
 
